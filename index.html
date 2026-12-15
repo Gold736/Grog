@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Грог — голосовое управление телефоном</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0d1117; color: #e6edf3; text-align: center; overflow-x: hidden; transition: background 0.4s, color 0.4s; }
+    body.light { background: #ffffff; color: #111111; }
+    body.light h1 { color: #1a9c55; }
+    body.light footer { color: #555555; }
+    body.light #helper-box { background: #f0f0f0; color: #111111; }
+    .bubbles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .bubbles span { position: absolute; bottom: -80px; border-radius: 50%; background: rgba(57, 255, 130, 0.15); animation: float linear infinite; }
+    .bubbles span:nth-child(1) { left: 10%; width: 40px; height: 40px; animation-duration: 12s; }
+    .bubbles span:nth-child(2) { left: 30%; width: 70px; height: 70px; animation-duration: 18s; }
+    .bubbles span:nth-child(3) { left: 55%; width: 30px; height: 30px; animation-duration: 10s; }
+    .bubbles span:nth-child(4) { left: 75%; width: 60px; height: 60px; animation-duration: 15s; }
+    .bubbles span:nth-child(5) { left: 90%; width: 45px; height: 45px; animation-duration: 20s; }
+    @keyframes float { to { transform: translateY(-120vh); } }
+    header, section, footer { position: relative; z-index: 1; }
+    header { padding: 80px 20px 40px; }
+    h1 { font-size: 56px; margin: 0 0 10px; color: #39ff82; }
+    .btn { display: inline-block; margin-top: 20px; padding: 14px 32px; background: #39ff82; color: #0d1117; text-decoration: none; border-radius: 30px; font-weight: bold; }
+    section { padding: 40px 20px; max-width: 700px; margin: auto; }
+    footer { padding: 30px; font-size: 14px; color: #8b949e; }
+    #helper { position: fixed; right: 20px; bottom: 20px; z-index: 5; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #9dffc4, #39ff82); box-shadow: 0 0 25px #39ff82; cursor: pointer; border: none; }
+    #helper-box { position: fixed; right: 20px; bottom: 100px; z-index: 5; max-width: 240px; padding: 14px; background: #161b22; border: 1px solid #39ff82; border-radius: 14px; display: none; text-align: left; }
+    #theme { position: fixed; top: 15px; left: 15px; z-index: 10; width: 48px; height: 48px; border-radius: 50%; border: none; font-size: 26px; cursor: pointer; background: #161b22; }
+    body.light #theme { background: #e8e8e8; }
+    #timer { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; }
+    #timer.show { display: flex; }
+    #ring { transition: stroke-dashoffset 1s linear; }
+    #num { position: absolute; font-size: 48px; font-weight: bold; color: #39ff82; }
+  </style>
+</head>
+<body>
+  <button id="theme" aria-label="День и ночь">🌙</button>
+  <div id="timer">
+    <svg width="160" height="160">
+      <circle cx="80" cy="80" r="70" stroke="#333" stroke-width="10" fill="none"/>
+      <circle id="ring" cx="80" cy="80" r="70" stroke="#39ff82" stroke-width="10" fill="none" stroke-dasharray="440" stroke-dashoffset="440" transform="rotate(-90 80 80)"/>
+    </svg>
+    <div id="num">15</div>
+  </div>
+  <div class="bubbles"><span></span><span></span><span></span><span></span><span></span></div>
+  <header>
+    <h1>Грог</h1>
+    <p>Управляй телефоном голосом. Не утруждайся.</p>
+    <a class="btn" id="dl" href="ССЫЛКА_НА_СКАЧИВАНИЕ">Скачать бесплатно</a>
+  </header>
+  <section>
+    <h2>Что умеет Грог</h2>
+    <p>Открывает и закрывает приложения по твоей команде.</p>
+    <p>Включает и выключает экран.</p>
+    <p>Бесплатно и для Андроида.</p>
+  </section>
+  <footer>Связаться с автором: ВАША_ПОЧТА</footer>
+  <div id="helper-box">Привет! Я помощник Грога. Скажи «открой» или «закрой», и я всё сделаю.</div>
+  <button id="helper" aria-label="Помощник"></button>
+  <script>
+    document.getElementById("helper").onclick = function () {
+      var box = document.getElementById("helper-box");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    };
+    document.getElementById("theme").onclick = function () {
+      document.body.classList.toggle("light");
+      this.textContent = document.body.classList.contains("light") ? "☀️" : "🌙";
+    };
+    document.getElementById("dl").onclick = function (e) {
+      e.preventDefault();
+      var link = this.href;
+      var timer = document.getElementById("timer");
+      var num = document.getElementById("num");
+      var ring = document.getElementById("ring");
+      var left = 15;
+      num.textContent = left;
+      ring.style.strokeDashoffset = 440;
+      timer.classList.add("show");
+      var iv = setInterval(function () {
+        left--;
+        num.textContent = left;
+        ring.style.strokeDashoffset = 440 * left / 15;
+        if (left <= 0) {
+          clearInterval(iv);
+          timer.classList.remove("show");
+          window.location.href = link;
+        }
+      }, 1000);
+    };
+  </script>
+</body>
+</html>
